@@ -1,18 +1,21 @@
-import { customTest } from "../utils/clientDashboardTestData/testBase.ts";
+import { customTest } from "../../utils/clientDashboardTestData/testBase.ts";
 import { test, expect } from "@playwright/test";
-import POManagerPage from "../pageObjects/js/clientDashboardTest/POManagerPage.js";
-import orderData from "../utils/clientDashboardTestData/orderData.json" with { type: "json" };
+import POManagerPage from "../../pageObjects/js/clientDashboardTest/POManagerPage.js";
+import orderData from "../../utils/clientDashboardTestData/orderData.json" with { type: "json" };
+
+const email = process.env.TEST_EMAIL;
+const password = process.env.TEST_PASSWORD;
 
 // test.describe.configure({mode: 'parallel'})
-for (const [i, { LOGIN_URL, EMAIL, PASSWORD, PRODUCT_NAME, COUNTRY }] of orderData.entries()) {
-  test(`${EMAIL} - ${PRODUCT_NAME} - client dashboard - full purchase flow - ${i + 1}`, async ({ browser }) => {
+for (const [i, { LOGIN_URL, PRODUCT_NAME, COUNTRY }] of orderData.entries()) {
+  test(`${email} - ${PRODUCT_NAME} - client dashboard - full purchase flow - ${i + 1}`, async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
 
     const poManager = new POManagerPage(page);
 
     // Login
-    await poManager.loginPage().validLogin(LOGIN_URL, EMAIL, PASSWORD);
+    await poManager.loginPage().validLogin(LOGIN_URL, email, password);
 
     // Add product to cart
     await poManager.productPage().waitForProducts();
@@ -25,7 +28,7 @@ for (const [i, { LOGIN_URL, EMAIL, PASSWORD, PRODUCT_NAME, COUNTRY }] of orderDa
     await poManager.cartPage().clickBuyNow(PRODUCT_NAME);
 
     // Complete checkout
-    await poManager.checkoutPage().placeOrder(EMAIL, COUNTRY);
+    await poManager.checkoutPage().placeOrder(email, COUNTRY);
 
     // Verify order confirmation
     await poManager.orderConfirmationPage().waitForConfirmation();
@@ -52,7 +55,7 @@ customTest("client dashboard - full purchase flow - with fixtures", async ({ bro
   const poManager = new POManagerPage(page);
 
   // Login
-  await poManager.loginPage().validLogin(testData.LOGIN_URL, testData.EMAIL, testData.PASSWORD);
+  await poManager.loginPage().validLogin(testData.LOGIN_URL, email, password);
 
   // Add product to cart
   await poManager.productPage().waitForProducts();
@@ -65,7 +68,7 @@ customTest("client dashboard - full purchase flow - with fixtures", async ({ bro
   await poManager.cartPage().clickBuyNow(testData.PRODUCT_NAME);
 
   // Complete checkout
-  await poManager.checkoutPage().placeOrder(testData.EMAIL, testData.COUNTRY);
+  await poManager.checkoutPage().placeOrder(email, testData.COUNTRY);
 
   // Verify order confirmation
   await poManager.orderConfirmationPage().waitForConfirmation();

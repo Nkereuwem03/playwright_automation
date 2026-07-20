@@ -1,9 +1,9 @@
 import { test, expect, request } from "@playwright/test";
-import APIUtils from "../utils/api/APIUtils";
+import APIUtils from "../../utils/api/APIUtils";
 
 const BASE_URL = "https://rahulshettyacademy.com";
-const USER_EMAIL = "nkereuwem.udoudo1@gmail.com";
-const USER_PASSWORD = "Designate9319.";
+const USER_EMAIL = process.env.TEST_EMAIL;
+const USER_PASSWORD = process.env.TEST_PASSWORD;
 const ORDER_PAYLOAD = {
   orders: [
     { country: "Nigeria", productOrderedId: "6960ea76c941646b7a8b3dd5" },

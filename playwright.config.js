@@ -8,6 +8,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 import dotenv from 'dotenv';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 /**
@@ -22,12 +27,12 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 1,
+  retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: 'allure-playwright',
   use: {
     baseURL: '',
-    headless: true,
+    headless: false,
     // headless: !process.env.HEADED, 
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -37,8 +42,8 @@ export default defineConfig({
     {
       name: 'chromium',
       use: {
-        ...devices['Desktop Chrome'], 
-        viewport: { width: 1600, height: 900},
+        ...devices['Desktop Chrome'],
+        // viewport: { width: 1600, height: 900 },
       },
     },
 
