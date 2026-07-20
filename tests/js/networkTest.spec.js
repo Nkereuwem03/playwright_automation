@@ -1,5 +1,5 @@
 import { test, expect, request } from "@playwright/test";
-import APIUtils from "../utils/APIUtils";
+import APIUtils from "../utils/api/APIUtils";
 
 const BASE_URL = "https://rahulshettyacademy.com";
 const USER_EMAIL = "nkereuwem.udoudo1@gmail.com";
@@ -10,7 +10,7 @@ const ORDER_PAYLOAD = {
     { country: "Nigeria", productOrderedId: "6960eac0c941646b7a8b3e68" },
   ],
 };
-const fakePayloadOrders = {data: [], message: "No Orders",};
+const fakePayloadOrders = { data: [], message: "No Orders", };
 let token;
 let orderId;
 

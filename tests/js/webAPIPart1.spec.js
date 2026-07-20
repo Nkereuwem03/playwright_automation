@@ -1,5 +1,5 @@
 import { test, expect, request } from "@playwright/test";
-import APIUtils from "../utils/APIUtils";
+import APIUtils from "../utils/api/APIUtils";
 
 const BASE_URL = "https://rahulshettyacademy.com";
 const USER_EMAIL = "nkereuwem.udoudo1@gmail.com";

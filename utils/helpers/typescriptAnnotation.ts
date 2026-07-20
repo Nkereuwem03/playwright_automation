@@ -70,6 +70,8 @@ const logIsEven = (num: number): void => {
   console.log(num % 2 === 0);
 };
 
+logIsEven(4);
+logIsEven(7);
 
 export {
   greet,
