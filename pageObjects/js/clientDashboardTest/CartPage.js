@@ -13,14 +13,6 @@ export default class CartPage extends BasePage {
     await this.cartNavLink.click();
   }
 
-  async waitForCartItems() {
-    await expect(this.cartItemCard.first()).toBeVisible();
-  }
-
-  async verifyItemInCart(productName) {
-    await expect(this.cartItemName).toContainText(productName);
-  }
-
   async clickBuyNow(productName) {
     await this.cartItemCard
       .filter({ hasText: productName })

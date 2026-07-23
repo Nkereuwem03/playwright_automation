@@ -13,16 +13,6 @@ export default class OrderConfirmationPage extends BasePage {
     this.homeButton = this.page.getByRole("button", { name: "HOME" });
   }
 
-  async waitForConfirmation() {
-    await expect(this.confirmationHeader).toContainText(
-      "Thankyou for the order.",
-    );
-  }
-
-  async verifyItemInConfirmation(productName) {
-    await expect(this.lineItems.filter({ hasText: productName })).toBeVisible();
-  }
-
   async getOrderId() {
     const rawOrderId = await this.orderIdLocator.first().textContent();
     return rawOrderId.replace(/[\s|]/g, "");

@@ -1,9 +1,9 @@
-import LoginPage from './LoginPage';
-import ProductPage from './ProductPage';
-import CartPage from './CartPage';
-import CheckoutPage from './CheckoutPage';
-import OrdersPage from './OrdersPage'
-import OrderConfirmationPage from './OrderConfirmationPage'
+import LoginPage from './LoginPage.js';
+import ProductPage from './ProductPage.js';
+import CartPage from './CartPage.js';
+import CheckoutPage from './CheckoutPage.js';
+import OrdersPage from './OrdersPage.js'
+import OrderConfirmationPage from './OrderConfirmationPage.js'
 
 export default class POManagerPage { 
     constructor(page) {

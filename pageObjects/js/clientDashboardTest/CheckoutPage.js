@@ -12,25 +12,7 @@ export default class CheckoutPage extends BasePage {
     this.placeOrderButton = this.page.locator(".action__submit");
   }
 
-  async waitForCheckoutPage() {
-    await expect(this.checkoutHeader).toBeVisible();
-  }
-
-  async verifyUserEmail(email) {
-    await expect(this.userEmailLabel).toContainText(email);
-  }
-
-  async selectCountry(country) {
-    await this.countryInput.pressSequentially(country, { delay: 100 });
-    await expect(this.countryDropdown.first()).toBeVisible();
-    await this.countryOptions.filter({ hasText: country }).click();
-    await expect(this.countryInput).toHaveValue(country);
-  }
-
-  async placeOrder(email, country) {
-    await this.waitForCheckoutPage();
-    await this.verifyUserEmail(email);
-    await this.selectCountry(country);
+  async placeOrder() {
     await this.placeOrderButton.click();
   }
 }

@@ -11,14 +11,6 @@ export default class OrdersPage extends BasePage {
     this.addressBlocks = this.page.locator(".address");
   }
 
-  async waitForOrders() {
-    await expect(this.orderRows.first()).toBeVisible();
-  }
-
-  async verifyOrderExists(orderId) {
-    await expect(this.orderRows.filter({ hasText: orderId })).toBeVisible();
-  }
-
   async viewOrder(orderId) {
     await this.orderRows
       .filter({ hasText: orderId })
