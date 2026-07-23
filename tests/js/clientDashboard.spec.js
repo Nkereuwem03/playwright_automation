@@ -4,8 +4,8 @@ import POManagerPage from "../../pageObjects/js/clientDashboardTest/POManagerPag
 import orderData from "../../utils/clientDashboardTestData/orderData.json" with { type: "json" };
 
 // test.describe.configure({mode: 'parallel'})
-for (const [i, { LOGIN_URL, EMAIL, PASSWORD, PRODUCT_NAME, COUNTRY }] of orderData.entries()) {
-  test(`${EMAIL} - ${PRODUCT_NAME} - client dashboard - full purchase flow - ${i + 1}`, async ({ browser }) => {
+for (const [i, { LOGIN_URL, PRODUCT_NAME, COUNTRY }] of orderData.entries()) {
+  test(`${email} - ${PRODUCT_NAME} - client dashboard - full purchase flow - ${i + 1}`, async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
 
@@ -70,7 +70,7 @@ customTest("client dashboard - full purchase flow - with fixtures", async ({ bro
   const poManager = new POManagerPage(page);
 
   // Login
-  await poManager.loginPage().validLogin(testData.LOGIN_URL, testData.EMAIL, testData.PASSWORD);
+  await poManager.loginPage().validLogin(testData.LOGIN_URL, email, password);
 
   // Add product to cart
   await expect(poManager.productPage().productCard.first()).toBeVisible();

@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 const baseURL = "https://rahulshettyacademy.com/client";
-const email = "nkereuwem.udoudo1@gmail.com";
-const password = "Designate9319.";
+const email = process.env.TEST_EMAIL;
+const password = process.env.TEST_PASSWORD;
 
 const item = "ZARA COAT 3";
 const country = "Nigeria";
@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser }) => {
   await page.getByPlaceholder("email@example.com").fill(email);
   await page.getByPlaceholder("enter your passsword").fill(password);
   await page.locator("#login").click();
-  await page.waitForURL("**/dashboard**"); 
+  await page.waitForURL("**/dashboard**");
   await context.storageState({ path: "state.json" });
   await context.close();
 });
@@ -25,7 +25,7 @@ test("client dashboard webAPI 2", async ({ browser }) => {
   const context = await browser.newContext({ storageState: "state.json" });
   const page = await context.newPage();
   await page.goto(baseURL);
-  
+
   const products = page.locator(".card-body");
   const cartItems = page.locator(".infoWrap");
 

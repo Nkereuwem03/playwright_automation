@@ -8,35 +8,35 @@ import OrderConfirmationPage from './OrderConfirmationPage.js'
 export default class POManagerPage { 
     constructor(page) {
         this.page = page;
-        this.loginPage = new LoginPage(page);
-        this.productPage = new ProductPage(page);
-        this.cartPage = new CartPage(page);
-        this.checkoutPage = new CheckoutPage(page);
-        this.ordersPage = new OrdersPage(page);
-        this.orderConfirmationPage = new OrderConfirmationPage(page);
+        this.createLoginPage = new LoginPage(page);
+        this.createProductPage = new ProductPage(page);
+        this.createCartPage = new CartPage(page);
+        this.createCheckoutPage = new CheckoutPage(page);
+        this.createOrdersPage = new OrdersPage(page);
+        this.createOrderConfirmationPage = new OrderConfirmationPage(page);
     }
 
-    async loginPage() { 
-        return this.loginPage;
+    loginPage() { 
+        return this.createLoginPage;
     }
     
-    async productPage() {
-        return this.productPage;
+    productPage() {
+        return this.createProductPage;
     }
 
-    async cartPage() {
-        return this.cartPage;
+    cartPage() {
+        return this.createCartPage;
     }
 
-    async checkoutPage() {
-        return this.checkoutPage;
+    checkoutPage() {
+        return this.createCheckoutPage;
     }
 
-    async ordersPage() {
-        return this.ordersPage;
+    ordersPage() {
+        return this.createOrdersPage;
     }
 
-    async orderConfirmationPage() {
-        return this.orderConfirmationPage;
+    orderConfirmationPage() {
+        return this.createOrderConfirmationPage;
     }
 }
