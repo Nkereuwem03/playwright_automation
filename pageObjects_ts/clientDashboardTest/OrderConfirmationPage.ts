@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class OrderConfirmationPage extends BasePage {
@@ -17,16 +17,6 @@ export default class OrderConfirmationPage extends BasePage {
       'button[routerlink="/dashboard/myorders"]',
     );
     this.homeButton = this.page.getByRole("button", { name: "HOME" });
-  }
-
-  async waitForConfirmation() {
-    await expect(this.confirmationHeader).toContainText(
-      "Thankyou for the order.",
-    );
-  }
-
-  async verifyItemInConfirmation(productName: string) {
-    await expect(this.lineItems.filter({ hasText: productName })).toBeVisible();
   }
 
   async getOrderId(): Promise<string> {

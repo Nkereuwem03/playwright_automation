@@ -4,7 +4,7 @@ test("@Child windows handler", async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   const userName = page.locator("#username");
-  await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
+  await page.goto(`${process.env.RAHULSHETTY_BASE_URL}/loginpagePractise/`);
   const documentLink = page.locator("[href*='documents-request']");
 
   const [newPage] = await Promise.all([

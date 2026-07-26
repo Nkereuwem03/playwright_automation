@@ -1,14 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("block network requests", async ({ browser }) => {
-  const baseURL = "https://rahulshettyacademy.com/client/#/auth/login";
-  const email = "nkereuwem.udoudo1@gmail.com";
-  const password = "Designate9319.";
-  const item = "ZARA COAT 3";
-  const country = "Nigeria";
-  
-  const context = await browser.newContext();
-  const page = await context.newPage();
+test("block network requests", async ({ page }) => {
+  const baseURL = process.env.LOGIN_URL;
+  const email = process.env.TEST_EMAIL;
+  const password = process.env.TEST_PASSWORD;
+  const item = process.env.PRODUCT_NAME;
+  const country = process.env.COUNTRY;
 
   // await page.route("**/*.{jpeg,jpg,png}", (route) => {
   //   route.abort();
@@ -27,7 +24,7 @@ test("block network requests", async ({ browser }) => {
     // console.log(`Response body: ${response.body().toString()}`);
     console.log(`Response status: ${response.status()}`);
   });
- 
+
   const products = page.locator(".card-body");
   const cartItems = page.locator(".infoWrap");
 
@@ -59,7 +56,7 @@ test("block network requests", async ({ browser }) => {
   await page
     .locator('[placeholder="Select Country"]')
     .pressSequentially(country, { delay: 100 });
-  await page.locator(".ta-results").first().waitFor(); 
+  await page.locator(".ta-results").first().waitFor();
   await expect(page.locator(".ta-results button")).toContainText(country);
   await page.locator(".ta-results button").filter({ hasText: country }).click();
   await expect(page.locator('[placeholder="Select Country"]')).toHaveValue(

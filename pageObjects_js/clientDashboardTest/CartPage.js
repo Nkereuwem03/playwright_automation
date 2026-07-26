@@ -1,4 +1,3 @@
-import { expect } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class CartPage extends BasePage {

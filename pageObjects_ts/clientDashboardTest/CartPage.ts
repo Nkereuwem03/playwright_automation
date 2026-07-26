@@ -1,4 +1,4 @@
-import { expect, type  Locator, type Page } from "@playwright/test";
+import {type  Locator, type Page } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class CartPage extends BasePage {
@@ -15,14 +15,6 @@ export default class CartPage extends BasePage {
 
   async goToCartPage() {
     await this.cartNavLink.click();
-  }
-
-  async waitForCartItems() {
-    await expect(this.cartItemCard.first()).toBeVisible();
-  }
-
-  async verifyItemInCart(productName: string) {
-    await expect(this.cartItemName).toContainText(productName);
   }
 
   async clickBuyNow(productName: string) {

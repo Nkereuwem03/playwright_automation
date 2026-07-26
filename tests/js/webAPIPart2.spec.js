@@ -1,29 +1,32 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, request } from "@playwright/test";
+import APIUtils from "../../utils/api/APIUtils.js";
 
-const baseURL = "https://rahulshettyacademy.com/client";
+const RAHULSHETTY_BASE_URL = process.env.RAHULSHETTY_BASE_URL;
+const baseURL = `${RAHULSHETTY_BASE_URL}/client`;
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
-const item = "ZARA COAT 3";
-const country = "Nigeria";
+const item = process.env.PRODUCT_NAME;
+const country = process.env.COUNTRY;
 
-let webContext;
+let token;
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto(baseURL);
-  await page.getByPlaceholder("email@example.com").fill(email);
-  await page.getByPlaceholder("enter your passsword").fill(password);
-  await page.locator("#login").click();
-  await page.waitForURL("**/dashboard**");
-  await context.storageState({ path: "state.json" });
-  await context.close();
+test.beforeAll(async () => {
+  const apiContext = await request.newContext();
+  const apiUtils = new APIUtils(apiContext, expect);
+  token = await apiUtils.getToken(
+    `${RAHULSHETTY_BASE_URL}/api/ecom/auth/login`,
+    email,
+    password,
+  );
 });
 
-test("client dashboard webAPI 2", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: "state.json" });
-  const page = await context.newPage();
+test("client dashboard webAPI 2", async ({ page }) => {
+  // Inject auth token via API (no browser context needed for setup)
+  await page.addInitScript((value) => {
+    window.localStorage.setItem("token", value);
+  }, token);
+
   await page.goto(baseURL);
 
   const products = page.locator(".card-body");

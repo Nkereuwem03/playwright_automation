@@ -1,13 +1,15 @@
-import { expect } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class ProductPage extends BasePage {
-  constructor(page) {
+  readonly productCard: Locator;
+
+  constructor(page: Page) {
     super(page);
     this.productCard = this.page.locator(".card-body");
   }
 
-  async addToCart(productName) {
+  async addToCart(productName: string) {
     await this.productCard
       .filter({ hasText: productName })
       .getByRole("button", { name: " Add To Cart" })

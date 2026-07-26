@@ -18,15 +18,15 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
  */
 
 export default defineConfig({
-  timeout: 30000,
+  timeout: 60000,
   expect: {
     timeout: 5000,
   },
   testDir: './tests',
-  fullyParallel: true,
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 2,
   reporter: 'allure-playwright',
   use: {
     baseURL: '',
@@ -41,7 +41,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: { width: 1600, height: 900 },
+        // viewport: { width: 1600, height: 900 },
       },
     },
 

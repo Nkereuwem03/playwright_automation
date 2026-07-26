@@ -16,6 +16,11 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["tests", "utils", "pageObjects"],
+  "include": [
+    "tests",
+    "utils",
+    "pageObjects_js",
+    "pageObjects_ts/clientDashboardTest"
+  ],
   "exclude": ["node_modules"]
 }
