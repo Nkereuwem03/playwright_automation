@@ -1,0 +1,14 @@
+{
+  "default": {
+    "require": [
+      "support/world.ts",
+      "support/hooks.ts",
+      "step-definitions/**/*.ts"
+    ],
+    "requireModule": ["tsx"],
+    "formatOptions": {
+      "snippetInterface": "async-await"
+    },
+    "publishQuiet": true
+  }
+}
