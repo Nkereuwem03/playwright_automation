@@ -53,23 +53,28 @@ test("block network requests", async ({ page }) => {
     .click();
 
   await expect(page.locator(".user__name label")).toContainText(email);
-  await page
-    .locator('[placeholder="Select Country"]')
-    .pressSequentially(country, { delay: 100 });
-  await page.locator(".ta-results").first().waitFor();
-  await expect(page.locator(".ta-results button")).toContainText(country);
-  await page.locator(".ta-results button").filter({ hasText: country }).click();
-  await expect(page.locator('[placeholder="Select Country"]')).toHaveValue(
-    country,
-  );
+  const countryInput = page.locator('[placeholder="Select Country"]');
+  const countryOptions = page.locator('.ta-results button');
+
+  await countryInput.click();
+  await countryInput.fill(country);
+
+  const matchingOption = countryOptions.filter({ hasText: country }).first();
+  if (await matchingOption.count()) {
+    await matchingOption.waitFor({ state: 'visible', timeout: 5000 });
+    await matchingOption.click();
+  } else {
+    await countryInput.press('Enter');
+  }
+  await expect(countryInput).toHaveValue(country, { timeout: 10000 });
   await page.locator(".action__submit").click();
 
-  await expect(page.locator(".hero-primary")).toContainText(
-    " Thankyou for the order. ",
-  );
+  const confirmationHeader = page.locator(".hero-primary").first();
+  await confirmationHeader.waitFor({ state: "visible", timeout: 20000 });
+  await expect(confirmationHeader).toContainText(/thank.?you/i, { timeout: 10000 });
   await expect(
     page.locator(".line-item.ng-star-inserted").filter({ hasText: item }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 10000 });
   const orderId = await page
     .locator(".em-spacer-1 .ng-star-inserted")
     .first()

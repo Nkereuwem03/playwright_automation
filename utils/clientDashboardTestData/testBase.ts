@@ -7,7 +7,7 @@ export interface TestData {
 }
 
 const getEnvOrThrow = (key: string): string => {
-  const value = process.env[key];
+  const value = process.env[key]?.trim();
   if (!value) throw new Error(`${key} not set`);
   return value;
 };

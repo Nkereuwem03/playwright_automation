@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class CheckoutPage extends BasePage {
@@ -12,11 +13,32 @@ export default class CheckoutPage extends BasePage {
   }
 
   async selectCountry(country) {
+    await this.waitForVisible(this.countryInput);
+    await this.countryInput.click();
     await this.countryInput.pressSequentially(country, { delay: 100 });
-    await this.countryOptions.filter({ hasText: country }).click();
+    await this.countryDropdown.filter({ hasText: country }).click();
   }
 
   async placeOrder() {
-    await this.placeOrderButton.click();
+    await this.waitForVisible(this.placeOrderButton);
+
+    const backdrop = this.page.locator(".ta-backdrop").first();
+    if (await backdrop.isVisible().catch(() => false)) {
+      await backdrop.waitFor({ state: "hidden", timeout: 10000 }).catch(() => { });
+    }
+
+    const nameOnCard = this.page.locator('input[placeholder="Name on Card"]');
+    const cvvCode = this.page.locator('input[placeholder="CVV Code"]');
+
+    if (await nameOnCard.isVisible().catch(() => false)) {
+      await nameOnCard.fill("Test User");
+    }
+
+    if (await cvvCode.isVisible().catch(() => false)) {
+      await cvvCode.fill("123");
+    }
+
+    await this.placeOrderButton.scrollIntoViewIfNeeded();
+    await this.placeOrderButton.click({ force: true });
   }
 }

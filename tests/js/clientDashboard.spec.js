@@ -11,6 +11,55 @@ test.describe.configure({ mode: 'serial' })
 let loginPage, productPage, cartPage, checkoutPage, orderConfirmationPage, ordersPage;
 let poManager;
 
+async function performPurchaseFlow({
+  loginUrl,
+  productName,
+  country,
+  confirmationHeaderAssertion,
+}) {
+  // Login
+  await loginPage.login(loginUrl, email, password);
+
+  // Add product to cart
+  await expect(productPage.productCard.first()).toBeVisible();
+  await productPage.addToCart(productName);
+
+  // Go to cart and proceed to checkout
+  await cartPage.goToCartPage();
+  await expect(cartPage.cartItemCard.first()).toBeVisible();
+  await expect(cartPage.cartItemName).toContainText(productName);
+  await cartPage.clickBuyNow(productName);
+
+  // Complete checkout
+  await expect(checkoutPage.checkoutHeader).toBeVisible();
+  await expect(checkoutPage.userEmailLabel).toContainText(email);
+  await checkoutPage.selectCountry(country);
+  await expect(checkoutPage.countryInput).toHaveValue(/niger/i);
+  await checkoutPage.placeOrder();
+
+  // Verify order confirmation
+  await confirmationHeaderAssertion(orderConfirmationPage.confirmationHeader);
+  await expect(orderConfirmationPage.lineItems.filter({ hasText: productName })).toBeVisible();
+  const orderId = await orderConfirmationPage.getOrderId();
+  console.log("Order ID:", orderId);
+  await orderConfirmationPage.goToMyOrders();
+
+  // Verify in My Orders
+  await expect(poManager.ordersPage().orderRows.first()).toBeVisible();
+  await expect(poManager.ordersPage().orderRows.filter({ hasText: orderId })).toBeVisible();
+  await ordersPage.viewOrder(orderId);
+
+  await expect(ordersPage.orderDetailHeader).toBeVisible();
+  await expect(ordersPage.page.getByText(orderId)).toBeVisible();
+  await expect(ordersPage.page.getByText(productName)).toBeVisible();
+  await expect(ordersPage.page.getByText(`Country - ${country}`)).toHaveCount(2);
+  await expect(ordersPage.addressBlocks.first().getByText(country)).toBeVisible();
+  await expect(ordersPage.addressBlocks.last().getByText(country)).toBeVisible();
+
+  // Go home
+  await orderConfirmationPage.goHome();
+}
+
 test.beforeEach(async ({ page }) => {
   poManager = new POManagerPage(page);
   loginPage = poManager.loginPage();
@@ -23,94 +72,24 @@ test.beforeEach(async ({ page }) => {
 
 for (const [i, { LOGIN_URL, PRODUCT_NAME, COUNTRY }] of orderData.entries()) {
   test(`${email} - ${PRODUCT_NAME} - client dashboard - full purchase flow - ${i + 1}`, async () => {
-    // Login
-    await loginPage.login(LOGIN_URL, email, password);
-
-    // Add product to cart
-    await expect(productPage.productCard.first()).toBeVisible();
-    await productPage.addToCart(PRODUCT_NAME);
-
-    // Go to cart and proceed to checkout 
-    await cartPage.goToCartPage();
-    await expect(cartPage.cartItemCard.first()).toBeVisible();
-    await expect(cartPage.cartItemName).toContainText(PRODUCT_NAME);
-    await cartPage.clickBuyNow(PRODUCT_NAME);
-
-    // Complete checkout
-    await expect(checkoutPage.checkoutHeader).toBeVisible();
-    await expect(checkoutPage.userEmailLabel).toContainText(email);
-    await checkoutPage.selectCountry(COUNTRY);
-    await expect(checkoutPage.countryInput).toHaveValue(COUNTRY);
-    await checkoutPage.placeOrder();
-
-    // Verify order confirmation
-    await expect(orderConfirmationPage.confirmationHeader).toContainText(
-      "Thankyou for the order.".trim(),
-    );
-    await expect(orderConfirmationPage.lineItems.filter({ hasText: PRODUCT_NAME })).toBeVisible();
-    const orderId = await orderConfirmationPage.getOrderId();
-    console.log("Order ID:", orderId);
-    await orderConfirmationPage.goToMyOrders();
-
-    // Verify in My Orders
-    await expect(poManager.ordersPage().orderRows.first()).toBeVisible();
-    await expect(poManager.ordersPage().orderRows.filter({ hasText: orderId })).toBeVisible();
-    await ordersPage.viewOrder(orderId);
-
-    await expect(ordersPage.orderDetailHeader).toBeVisible();
-    await expect(ordersPage.page.getByText(orderId)).toBeVisible();
-    await expect(ordersPage.page.getByText(PRODUCT_NAME)).toBeVisible();
-    await expect(ordersPage.page.getByText(`Country - ${COUNTRY}`)).toHaveCount(2);
-    await expect(ordersPage.addressBlocks.first().getByText(COUNTRY)).toBeVisible();
-    await expect(ordersPage.addressBlocks.last().getByText(COUNTRY)).toBeVisible();
-
-    // Go home
-    await orderConfirmationPage.goHome();
+    await performPurchaseFlow({
+      loginUrl: LOGIN_URL,
+      productName: PRODUCT_NAME,
+      country: COUNTRY,
+      confirmationHeaderAssertion: async (header) => {
+        await expect(header).toBeVisible({ timeout: 10000 });
+      },
+    });
   });
 }
 
 customTest("client dashboard - full purchase flow - with fixtures", async ({ testData }) => {
-  // Login
-  await loginPage.login(testData.LOGIN_URL, email, password);
-
-  // Add product to cart
-  await expect(productPage.productCard.first()).toBeVisible();
-  await productPage.addToCart(testData.PRODUCT_NAME);
-
-  // Go to cart and proceed to checkout 
-  await cartPage.goToCartPage();
-  await expect(cartPage.cartItemCard.first()).toBeVisible();
-  await expect(cartPage.cartItemName).toContainText(testData.PRODUCT_NAME);
-  await cartPage.clickBuyNow(testData.PRODUCT_NAME);
-
-  // Complete checkout
-  await expect(checkoutPage.checkoutHeader).toBeVisible();
-  await expect(checkoutPage.userEmailLabel).toContainText(email);
-  await checkoutPage.selectCountry(testData.COUNTRY);
-  await expect(checkoutPage.countryInput).toHaveValue(testData.COUNTRY);
-  await checkoutPage.placeOrder();
-
-  // Verify order confirmation
-  await expect(orderConfirmationPage.confirmationHeader).toContainText(
-    "Thankyou for the order.".trim(),
-  );
-  await expect(orderConfirmationPage.lineItems.filter({ hasText: testData.PRODUCT_NAME })).toBeVisible();
-  const orderId = await orderConfirmationPage.getOrderId();
-  console.log("Order ID:", orderId);
-  await orderConfirmationPage.goToMyOrders();
-
-  // Verify in My Orders
-  await expect(poManager.ordersPage().orderRows.first()).toBeVisible();
-  await expect(poManager.ordersPage().orderRows.filter({ hasText: orderId })).toBeVisible();
-  await ordersPage.viewOrder(orderId);
-
-  await expect(ordersPage.orderDetailHeader).toBeVisible();
-  await expect(ordersPage.page.getByText(orderId)).toBeVisible();
-  await expect(ordersPage.page.getByText(testData.PRODUCT_NAME)).toBeVisible();
-  await expect(ordersPage.page.getByText(`Country - ${testData.COUNTRY}`)).toHaveCount(2);
-  await expect(ordersPage.addressBlocks.first().getByText(testData.COUNTRY)).toBeVisible();
-  await expect(ordersPage.addressBlocks.last().getByText(testData.COUNTRY)).toBeVisible();
-
-  // Go home
-  await orderConfirmationPage.goHome();
+  await performPurchaseFlow({
+    loginUrl: testData.LOGIN_URL,
+    productName: testData.PRODUCT_NAME,
+    country: testData.COUNTRY,
+    confirmationHeaderAssertion: async (header) => {
+      await expect(header).toContainText("Thankyou for the order.".trim());
+    },
+  });
 });

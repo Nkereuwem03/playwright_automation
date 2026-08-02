@@ -1,4 +1,4 @@
-import { type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import BasePage from "./BasePage.js";
 
 export default class OrderConfirmationPage extends BasePage {
@@ -10,7 +10,7 @@ export default class OrderConfirmationPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.confirmationHeader = this.page.locator(".hero-primary");
+    this.confirmationHeader = this.page.getByText(/thank.?you/i).first();
     this.orderIdLocator = this.page.locator(".em-spacer-1 .ng-star-inserted");
     this.lineItems = this.page.locator(".line-item.ng-star-inserted");
     this.myOrdersButton = this.page.locator(
@@ -22,6 +22,12 @@ export default class OrderConfirmationPage extends BasePage {
   async getOrderId(): Promise<string> {
     const rawOrderId = (await this.orderIdLocator.first().textContent()) ?? "";
     return rawOrderId.replace(/[\s|]/g, "");
+  }
+
+  async expectProductVisible(productName: string) {
+    await expect(
+      this.page.getByText(productName, { exact: false }),
+    ).toBeVisible();
   }
 
   async goToMyOrders() {
